@@ -37,12 +37,22 @@
   }
 
   // Looping background videos play only while they are on screen
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wantsCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = wantsCalm && !document.documentElement.classList.contains('motion-on');
+  // The device has animations turned off: respect it, and offer a button to play them here
+  if (calm && $('.hero .btns')) {
+    var play = document.createElement('button');
+    play.type = 'button'; play.className = 'btn ghost'; play.textContent = 'Turn on animations';
+    play.addEventListener('click', function () { try { localStorage.setItem('vayun-motion', 'on'); } catch (e) {} location.reload(); });
+    $('.hero .btns').append(play);
+  }
   function playable(v) { var s = v.closest('.svc'); return !s || s.classList.contains('is-on') || innerWidth <= 960; }
   function sync(v) { if (!calm && v.onScreen && playable(v)) v.play().catch(function () {}); else v.pause(); }
   var loops = $$('video[data-loop]');
   var watch = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.onScreen = e.isIntersecting; sync(e.target); }); });
   loops.forEach(function (v) { watch.observe(v); });
+  // Some phones only allow videos after the first touch
+  addEventListener('touchend', function () { loops.forEach(function (v) { if (v.paused) sync(v); }); }, { passive: true });
 
   // Services: the panel you point at, tap or tab into opens
   var svcs = $$('.svc');

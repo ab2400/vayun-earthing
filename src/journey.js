@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { buildESE } from './models.js';
-import { makeRenderer, studioEnv, earthWireTexture, mats, reduced, clamp, smooth, lerp, rng } from './common.js';
+import { makeRenderer, studioEnv, earthWireTexture, mats, reduced, stacked, clamp, smooth, lerp, rng } from './common.js';
 
 // The strike scene. One unit is one metre and the ground is at y = 0.
 const ROOF = 14, XC = 1.6, CUT = 1.3, ZM = -2.2, TIP = 18.35;
@@ -318,14 +318,14 @@ export function createScene(canvas, opts = {}) {
     const i = Math.min(Math.floor(s), STOPS.length - 2), f = smooth(s - i), a = STOPS[i], b = STOPS[i + 1];
     pos.lerpVectors(a.pos, b.pos, f); at.lerpVectors(a.at, b.at, f);
     if (o.cam) { pos.fromArray(o.cam.pos); at.fromArray(o.cam.at); }
-    const tall = !o.cam && view.w / view.h < 0.9;
-    if (tall) pos.sub(at).multiplyScalar(1.3 + 0.75 * smooth(1 - Math.abs(s - 3))).add(at);
+    // Pinned phone layout: step back on narrow screens so the subject fits the width
+    if (view.stacked) pos.sub(at).multiplyScalar(Math.max(1, (s > 3.5 ? 1.12 : 1.2) / Math.min(1.2, view.w / view.h))).add(at);
     if (o.sway) pos.x += Math.sin(t * 0.35) * 0.05 * o.sway;
     if (o.mouse) { const d = pos.distanceTo(at); pos.x += o.mouse.x * d * 0.03; pos.y -= o.mouse.y * d * 0.015; }
     camera.position.copy(pos); camera.lookAt(at);
     const below = smooth((1.2 - pos.y) / 2.4);
     if (view.shift) {
-      if (tall) camera.setViewOffset(view.w, view.h, 0, view.h * lerp(0.2, 0.1, below), view.w, view.h);
+      if (view.stacked) camera.setViewOffset(view.w, view.h, 0, -30, view.w, view.h);
       else camera.setViewOffset(view.w, view.h, -view.w * 0.2, 0, view.w, view.h);
     }
 
@@ -387,11 +387,17 @@ export function initJourney(root) {
 
   let visible = false, raf = 0, s = 0, strikeAt = -1, last = 0;
   const mouse = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
-  const fit = () => world.resize(stage.clientWidth, stage.clientHeight, Math.min(devicePixelRatio, innerWidth < 760 ? 1.6 : 1.75));
+  let sharp = Math.min(devicePixelRatio, 1.75), slow = 0;
+  const fit = () => { world.view.stacked = stacked.matches; world.resize(stage.clientWidth, stage.clientHeight, sharp); };
+  // On a slow phone, draw fewer pixels so the motion stays smooth
+  function pace(ms) {
+    slow = lerp(slow, ms, 0.04);
+    if (slow > 30 && sharp > 0.8) { sharp = Math.max(0.8, sharp * 0.78); slow = 16; fit(); }
+  }
 
   // Which camera stop the page is at, from the middle of each chapter
   function target() {
-    const mid = innerHeight / 2, c = chapters.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    const mid = innerHeight * (stacked.matches ? 0.77 : 0.5), c = chapters.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
     if (c[0] > mid) return 0;
     for (let i = 0; i < c.length - 1; i++) if (c[i + 1] > mid) {
       const f = (mid - c[i]) / (c[i + 1] - c[i]);
@@ -401,6 +407,7 @@ export function initJourney(root) {
   }
   function frame(now) {
     raf = visible ? requestAnimationFrame(frame) : 0;
+    if (now - last < 250) pace(now - last);
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     const to = target(), still = reduced.matches;
     s = still ? to : lerp(s, to, 1 - Math.exp(-dt * 7));
@@ -422,6 +429,7 @@ export function initJourney(root) {
     if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     if (visible && !reduced.matches) video.play().catch(() => {}); else video.pause();
   }).observe(root);
+  addEventListener('touchend', () => { if (visible && !reduced.matches && video.paused) video.play().catch(() => {}); }, { passive: true });
   fit(); s = target();
 
   const strike = () => { if (strikeAt >= 0 && performance.now() - strikeAt < 1200) return; world.newBolt(); strikeAt = performance.now(); };
