@@ -24,18 +24,28 @@
     } else el.textContent = v;
   });
 
-  // Customer feedback from js/config.js
-  var voices = $('[data-reviews]');
-  if (voices) {
-    var list = info.testimonials || [], blank = !list.length, pics = ['home', 'factory', 'hospital', 'office', 'solar', 'tower'];
-    if (blank) list = [0, 1, 2].map(function () { return { text: 'Customer feedback to be added', name: 'Customer name', role: 'Business, city' }; });
-    list.forEach(function (r, i) {
-      var li = document.createElement('li'), q = document.createElement('blockquote'), who = document.createElement('div'), img = new Image(), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
-      if (blank) li.className = 'is-blank';
+  // Customer reviews: from js/config.js, and from the Google Sheet when it is connected
+  var voices = $('[data-reviews]'), pics = ['home', 'factory', 'hospital', 'office', 'solar', 'tower'];
+  var reviews = (info.testimonials || []).slice(), shown = 6;
+  function showReviews() {
+    voices.replaceChildren();
+    reviews.slice(0, shown).forEach(function (r, i) {
+      var li = document.createElement('li'), q = document.createElement('blockquote'), who = document.createElement('div'), img = new Image(), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'), n = Math.max(0, Math.min(5, Math.round(+r.rating || 0)));
       who.className = 'who'; img.src = 'assets/renders/site-' + (pics.indexOf(r.building) >= 0 ? r.building : pics[i % 6]) + '.webp'; img.alt = ''; img.width = img.height = 120; img.loading = 'lazy';
       q.textContent = r.text; b.textContent = r.name || ''; s.textContent = r.role || '';
-      d.append(b, s); who.append(img, d); li.append(q, who); voices.append(li);
+      if (n) { var st = document.createElement('p'); st.className = 'rate'; st.setAttribute('role', 'img'); st.setAttribute('aria-label', n + ' out of 5 stars'); st.textContent = '★★★★★'.slice(0, n); q.prepend(st); }
+      d.append(b, s);
+      if (r.waiting) { var w = document.createElement('span'); w.className = 'waiting'; w.textContent = 'Only you can see this until we approve it'; d.append(w); }
+      who.append(img, d); li.append(q, who); voices.append(li);
     });
+    voices.hidden = !reviews.length; $('[data-no-reviews]').hidden = !!reviews.length; $('[data-more]').hidden = reviews.length <= shown;
+  }
+  if (voices) {
+    $('[data-more]').addEventListener('click', function () { shown += 6; showReviews(); });
+    showReviews();
+    if (info.reviewsUrl) fetch(info.reviewsUrl).then(function (r) { return r.json(); }).then(function (d) {
+      if (Array.isArray(d.reviews)) { reviews = reviews.filter(function (r) { return r.waiting; }).concat(d.reviews, info.testimonials || []); showReviews(); }
+    }).catch(function () {});
   }
 
   // The town
@@ -150,30 +160,68 @@
 
   // The film
   $$('[data-dialog]').forEach(function (b) {
-    b.addEventListener('click', function () { var d = document.getElementById(b.dataset.dialog), v = $('video', d); d.showModal(); root.style.overflow = 'hidden'; v.currentTime = 0; v.play().catch(function () {}); });
+    b.addEventListener('click', function () { var d = document.getElementById(b.dataset.dialog), v = $('video', d); d.showModal(); root.style.overflow = 'hidden'; if (v) { v.currentTime = 0; v.play().catch(function () {}); } });
   });
   $$('dialog').forEach(function (d) {
     $('[data-close]', d).addEventListener('click', function () { d.close(); });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
-    d.addEventListener('close', function () { root.style.overflow = ''; $('video', d).pause(); });
+    d.addEventListener('close', function () { root.style.overflow = ''; var v = $('video', d); if (v) v.pause(); });
   });
 
-  // Enquiry form: opens WhatsApp or the visitor's email app with the message written out
-  var form = $('.form');
+  // Product list: chosen products are kept until the enquiry is written
+  function chosen() { try { return JSON.parse(sessionStorage.getItem('vayun-list')) || []; } catch (e) { return []; } }
+  function keep(a) { try { sessionStorage.setItem('vayun-list', JSON.stringify(a)); } catch (e) {} }
+  var basket = $('.basket');
+  if (basket) {
+    var picked = chosen(), adds = $$('[data-add]'), cats = $$('[data-cat]');
+    var showBasket = function () {
+      adds.forEach(function (b) { var on = picked.indexOf(b.dataset.add) >= 0; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Added' : 'Add to list'; });
+      basket.hidden = !picked.length;
+      $('p', basket).textContent = picked.length === 1 ? '1 product in your list' : picked.length + ' products in your list';
+      keep(picked);
+    };
+    adds.forEach(function (b) { b.addEventListener('click', function () { var i = picked.indexOf(b.dataset.add); if (i < 0) picked.push(b.dataset.add); else picked.splice(i, 1); showBasket(); }); });
+    $('[data-clear]').addEventListener('click', function () { picked = []; showBasket(); });
+    var showCat = function (id) { cats.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cat === id); }); $$('.cat').forEach(function (s) { s.hidden = !!id && s.id !== id; }); };
+    cats.forEach(function (b) { b.addEventListener('click', function () { showCat(b.dataset.cat); }); });
+    showBasket();
+  }
+
+  // Opens WhatsApp or the visitor's email app with the message written out
+  function send(subject, text, note, what) {
+    if (info.whatsapp) {
+      open('https://wa.me/' + info.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      note.textContent = 'WhatsApp is opening with your ' + what + ' written out. Press send there to reach us.';
+    } else if (info.email) {
+      location.href = 'mailto:' + info.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+      note.textContent = 'Your email app is opening with the ' + what + ' written out. Press send there to reach us. If nothing opens, write to ' + info.email + '.';
+    } else note.textContent = 'This form is not connected yet. Add a WhatsApp number or an email address in js/config.js.';
+  }
+  var review = $('.review');
+  if (review) review.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = review.elements, note = $('.form-note', review), button = $('[type=submit]', review);
+    var r = { rating: +f.rating.value, text: f.text.value.trim(), name: f.who.value.trim(), role: f.place.value.trim(), site: f.site.value };
+    if (!info.reviewsUrl) { send('Customer review', ['Customer review', 'Rating: ' + r.rating + ' out of 5', 'Name: ' + r.name, 'Business and city: ' + r.role, 'May be shown on the website: yes', '', r.text].join('\n'), note, 'review'); return; }
+    button.disabled = true; note.textContent = 'Sending your review.';
+    // Sent as plain text because Google Apps Script does not accept other types from a web page
+    fetch(info.reviewsUrl, { method: 'POST', body: JSON.stringify(r) }).then(function (x) { return x.json(); }).then(function (d) {
+      if (!d.ok) throw new Error('not saved');
+      r.waiting = !d.live; reviews.unshift(r); showReviews(); review.reset(); note.textContent = '';
+      $('#review').close(); voices.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    }).catch(function () { note.textContent = 'Your review was not sent. Check your internet connection and press the button again.'; }).then(function () { button.disabled = false; });
+  });
+  var form = $('.enquiry');
   if (form) {
+    var wanted = new URLSearchParams(location.search).has('list') ? chosen() : [];
+    if (wanted.length) { form.elements.subject.value = 'Product price'; form.elements.message.value = 'Please send me a price for:\n' + wanted.map(function (n) { return '- ' + n + ', quantity: '; }).join('\n'); form.elements.message.rows = Math.min(12, wanted.length + 3); }
     var want = new URLSearchParams(location.search).get('subject'), sel = form.elements.subject;
     if (want) $$('option', sel).forEach(function (o) { if (o.value === want) sel.value = want; });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var f = form.elements, note = $('.form-note');
+      var f = form.elements, note = $('.form-note', form);
       var text = ['Name: ' + f.name.value, 'Phone: ' + f.phone.value, 'Email: ' + (f.email.value || 'not given'), 'Building: ' + f.building.value, 'Needs: ' + f.subject.value, '', f.message.value].join('\n');
-      if (info.whatsapp) {
-        open('https://wa.me/' + info.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-        note.textContent = 'WhatsApp is opening with your enquiry written out. Press send there to reach us.';
-      } else if (info.email) {
-        location.href = 'mailto:' + info.email + '?subject=' + encodeURIComponent('Enquiry: ' + f.subject.value) + '&body=' + encodeURIComponent(text);
-        note.textContent = 'Your email app is opening with the enquiry written out. Press send there to reach us. If nothing opens, write to ' + info.email + '.';
-      } else note.textContent = 'This form is not connected yet. Add a WhatsApp number or an email address in js/config.js.';
+      send('Enquiry: ' + f.subject.value, text, note, 'enquiry');
     });
   }
 })();

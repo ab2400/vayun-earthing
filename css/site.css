@@ -194,7 +194,7 @@ legend{font:700 1.5rem/1.2 Gabarito,sans-serif;padding:0;margin-bottom:12px}
 .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;gap:36px}
 .foot h2{max-width:9em}.foot h3{font-size:1.2rem;margin-bottom:12px}.foot li a{display:inline-block;padding:5px 0;text-decoration:none}.foot li a:hover{text-decoration:underline}
 .foot li{overflow-wrap:anywhere}
-.foot-town{width:min(1250px,150vw);max-width:none;margin:24px auto -10%;position:relative;left:50%;transform:translateX(-50%)}
+.foot-town{height:auto;-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%);width:min(1250px,150vw);max-width:none;margin:24px auto -10%;position:relative;left:50%;transform:translateX(-50%)}
 .copyright{position:relative;background:#0c2c38;padding-block:20px;font-size:1rem}
 
 /* inner pages */
@@ -280,6 +280,53 @@ legend{font:700 1.5rem/1.2 Gabarito,sans-serif;padding:0;margin-bottom:12px}
   .dock{position:relative;bottom:auto;padding:0}.dock-in{border-radius:0;width:100%;justify-content:center;box-shadow:none}
 }
 @media(max-width:900px) and (min-aspect-ratio:1/1){.places{overflow-x:auto;scrollbar-width:none}.places button{flex:none;width:88px}}
+/* product catalogue */
+.t-mint{--bg:#8fd0bd}
+.cat-top{background:var(--sky);padding:calc(var(--head) + 56px) 0 40px}.cat-top .lead{margin-top:18px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.cats button{border:0;border-radius:14px;background:#fff;min-height:46px;padding:8px 18px;font:600 1.05rem/1.1 Gabarito,sans-serif;cursor:pointer;white-space:nowrap}
+.cats button:hover{background:var(--mist)}.cats [aria-pressed=true]{background:var(--ink);color:#fff}
+.cat{padding-top:56px;scroll-margin-top:var(--head)}.cat h2{font-size:clamp(1.8rem,3vw,2.7rem)}
+.goods{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 20px;margin-top:22px}
+.goods li{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;justify-items:start}
+.goods img{width:100%;border-radius:26px;background:var(--bg);margin-bottom:8px}
+.goods h3{font-size:1.32rem}.goods h3 a{text-decoration:none}.goods p{line-height:1.45;color:var(--soft)}.goods p a{color:var(--ink);white-space:nowrap}
+.add{margin-top:8px;min-height:46px;padding:8px 20px;border:0;border-radius:13px;background:var(--mist);font:600 1.03rem/1 Gabarito,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 2px var(--ink)}
+.add:hover{background:var(--sky)}.add[aria-pressed=true]{background:var(--ink);color:#fff}
+.cat-note{padding-block:56px 80px;color:var(--soft)}
+.basket{position:sticky;bottom:0;z-index:10;background:var(--ink);color:#fff;padding-block:12px}
+.basket .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;font:600 1.15rem/1.2 Gabarito,sans-serif}
+.basket .btns{flex-wrap:nowrap}.basket .btn{min-height:48px;padding:8px 20px;box-shadow:none}.basket .btn.line{box-shadow:inset 0 0 0 2px #fff}
+.range-top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:22px}
+.range-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:12px;margin-top:36px}
+.range-grid a{display:grid;gap:10px;text-decoration:none;font:600 1.08rem/1.15 Gabarito,sans-serif}
+.range-grid img{background:var(--bg);border-radius:24px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}.range-grid a:hover img{transform:translateY(-6px)}
+/* customer reviews */
+.more{margin-top:40px}.waiting{color:var(--copper);font-weight:500}
+.no-voices{margin-top:44px;background:var(--mist);border-radius:36px;padding:clamp(24px,4vw,54px);display:grid;gap:20px;justify-items:center;text-align:center}
+.no-voices .say-town{margin:0;justify-content:center;max-width:880px}.no-voices .say-town img{width:23%;margin-right:-2%}.no-voices p{font-size:1.25rem;line-height:1.45;max-width:30em}
+.review-box{background:var(--white);color:var(--ink);width:min(680px,94vw);overflow:auto}.review-box .form{border-radius:0;background:none;padding-top:8px;margin:0}
+.review-box .review .field input,.review-box .review .field textarea{background-color:var(--mist)}.trap{position:absolute;left:-9999px}
+[type=submit]:disabled{opacity:.6;cursor:wait}
+.say .voices{margin-bottom:60px}.rate{color:var(--copper);letter-spacing:.08em;font-size:1.3rem;margin-bottom:6px}.voices li:nth-child(3n+1) .rate{color:var(--ink)}
+.say-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:30px clamp(32px,6vw,110px);margin-top:26px;align-items:start}
+.say-town{display:flex;margin-top:30px}.say-town img{width:36%;margin-right:-3%}
+.stars div{display:flex;flex-direction:row-reverse;justify-content:flex-end;position:relative}
+.stars input{position:absolute;opacity:0;width:44px;height:44px;margin:0}.stars label{padding:4px;cursor:pointer}
+.stars svg{width:40px;height:40px;fill:#fff;stroke:var(--copper);stroke-width:1.6;stroke-linejoin:round}
+.stars input:checked~label svg,.stars label:hover svg,.stars label:hover~label svg{fill:var(--sun)}
+.stars input:focus-visible+label{outline:3px solid var(--copper);border-radius:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.agree{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.agree input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--copper)}
+@media(max-width:1180px){.goods{grid-template-columns:repeat(3,1fr)}.range-grid{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:960px){.say-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .goods{grid-template-columns:1fr 1fr;gap:30px 14px}.goods img{border-radius:20px}.goods h3{font-size:1.16rem}.goods p{font-size:1rem}.add{width:100%;padding-inline:8px}
+  .cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}
+  .range-grid{grid-template-columns:repeat(3,1fr);gap:18px 10px}.range-grid a{font-size:1rem}.range-grid img{border-radius:18px}
+  .basket .wrap{display:grid;gap:8px}
+}
+
 /* the visitor pressed the pause button */
 .motion-off{scroll-behavior:auto}
 .motion-off *,.motion-off *::before,.motion-off *::after{animation:none!important;transition:none!important}

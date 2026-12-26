@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://ab2400.github.io/vayun-earthing/assets/renders/film.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>(function(){var m='';try{m=localStorage.getItem('vayun-motion')}catch(e){}document.documentElement.className=m==='off'?'motion-off':matchMedia('(prefers-reduced-motion: reduce)').matches&&m!=='on'?'motion-gentle':''})()</script>
-  <link rel="stylesheet" href="css/site.css?v=4">
+  <link rel="stylesheet" href="css/site.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,6 +23,7 @@
       <a href="index.html#services">Services</a>
       <a href="products.html">Products</a>
       <a href="index.html#about">About</a>
+      <a href="index.html#testimonials">Testimonials</a>
       <a href="index.html#questions">Questions</a>
       <a class="btn" href="index.html#contact">Get a free consultation</a>
     </nav>
@@ -135,6 +136,11 @@
   </div>
 </div></section>
 
+<section class="range pad" id="range"><div class="wrap">
+  <div class="range-top"><h2>Everything for the job</h2><a class="btn" href="products.html">See all 29 products</a></div>
+  <ul class="range-grid"><li><a class="t-electrode" href="products.html#electrodes"><img src="assets/renders/shop/cu-electrode.webp" alt="" width="560" height="560" loading="lazy"><span>Earthing electrodes</span></a></li><li><a class="t-spd" href="products.html#rods"><img src="assets/renders/shop/bonded-rod.webp" alt="" width="560" height="560" loading="lazy"><span>Earthing rods</span></a></li><li><a class="t-ese" href="products.html#pipes"><img src="assets/renders/shop/gi-pipe.webp" alt="" width="560" height="560" loading="lazy"><span>Earthing pipes</span></a></li><li><a class="t-electrode" href="products.html#strips"><img src="assets/renders/shop/gi-strip.webp" alt="" width="560" height="560" loading="lazy"><span>Earthing strips</span></a></li><li><a class="t-spd" href="products.html#compounds"><img src="assets/renders/shop/backfill.webp" alt="" width="560" height="560" loading="lazy"><span>Backfill and compounds</span></a></li><li><a class="t-mint" href="products.html#pits"><img src="assets/renders/shop/pvc-cover.webp" alt="" width="560" height="560" loading="lazy"><span>Earth pits and covers</span></a></li><li><a class="t-ese" href="products.html#arresters"><img src="assets/renders/shop/cu-arrester.webp" alt="" width="560" height="560" loading="lazy"><span>Lightning arresters</span></a></li><li><a class="t-mint" href="products.html#surge"><img src="assets/renders/spd.webp" alt="" width="560" height="560" loading="lazy"><span>Surge protection</span></a></li><li><a class="t-electrode" href="products.html#accessories"><img src="assets/renders/shop/clamp.webp" alt="" width="560" height="560" loading="lazy"><span>Accessories and kits</span></a></li></ul>
+</div></section>
+
 <section class="soil" id="estimate">
   <div class="wrap soil-top"><h2>How low could your earth resistance go?</h2><p class="reading"><span class="ohms" aria-live="polite">27</span>Ω<small>estimated earth resistance</small></p></div>
   <div class="soil-art">
@@ -174,7 +180,25 @@
 </div></section>
 <dialog class="on-dark" id="film" aria-labelledby="film-title"><div class="dialog-bar"><h2 id="film-title">A storm over the town</h2><button class="btn" type="button" data-close>Close</button></div><video controls playsinline muted loop preload="none" poster="assets/renders/film.jpg" src="assets/renders/film.mp4"></video></dialog>
 
-<section class="pad" id="testimonials"><div class="wrap"><h2>What our customers say</h2><ul class="voices" data-reviews></ul></div></section>
+<section class="say pad" id="testimonials"><div class="wrap">
+  <div class="range-top"><h2>What our customers say</h2><button class="btn" type="button" data-dialog="review">Write a review</button></div>
+  <ul class="voices" data-reviews hidden></ul>
+  <button class="btn line more" type="button" data-more hidden>Show more reviews</button>
+  <div class="no-voices" data-no-reviews><div class="say-town" aria-hidden="true"><img src="assets/renders/site-home.webp" alt="" width="640" height="640" loading="lazy"><img src="assets/renders/site-office.webp" alt="" width="640" height="640" loading="lazy"><img src="assets/renders/site-factory.webp" alt="" width="640" height="640" loading="lazy"><img src="assets/renders/site-solar.webp" alt="" width="640" height="640" loading="lazy"><img src="assets/renders/site-hospital.webp" alt="" width="640" height="640" loading="lazy"></div>
+    <p>No reviews yet. Have we worked at your home, office or site? Be the first to tell us how it went.</p></div>
+</div></section>
+<dialog class="review-box" id="review" aria-labelledby="review-title"><div class="dialog-bar"><h2 id="review-title">Write a review</h2><button class="btn line" type="button" data-close>Close</button></div>
+<form class="form review">
+      <fieldset class="full stars"><legend>Your rating</legend><div><input type="radio" name="rating" id="star5" value="5" required><label for="star5" title="5 out of 5"><span class="vh">5 out of 5</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.500 9.5l6.600-.9z"/></svg></label><input type="radio" name="rating" id="star4" value="4" required><label for="star4" title="4 out of 5"><span class="vh">4 out of 5</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.500 9.5l6.600-.9z"/></svg></label><input type="radio" name="rating" id="star3" value="3" required><label for="star3" title="3 out of 5"><span class="vh">3 out of 5</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.500 9.5l6.600-.9z"/></svg></label><input type="radio" name="rating" id="star2" value="2" required><label for="star2" title="2 out of 5"><span class="vh">2 out of 5</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.500 9.5l6.600-.9z"/></svg></label><input type="radio" name="rating" id="star1" value="1" required><label for="star1" title="1 out of 5"><span class="vh">1 out of 5</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.500 9.5l6.600-.9z"/></svg></label></div></fieldset>
+      <label class="trap" aria-hidden="true">Leave this empty<input name="site" type="text" tabindex="-1" autocomplete="off"></label>
+      <label class="field full">Your review<textarea name="text" rows="4" maxlength="600" required></textarea></label>
+      <label class="field">Your name<input name="who" type="text" maxlength="60" autocomplete="name" required></label>
+      <label class="field">Business and city<input name="place" type="text" maxlength="80" required></label>
+      <label class="agree full"><input type="checkbox" name="ok" required><span>You may show my name and review on this website.</span></label>
+      <button class="btn full" type="submit">Send my review</button>
+      <p class="form-note full" role="status"></p>
+    </form>
+</dialog>
 
 <section class="ask pad" id="questions"><div class="wrap ask-grid">
   <h2>Common questions</h2>
@@ -196,12 +220,12 @@
       <div><dt>Office</dt><dd data-info="address" data-empty="Office address to be added"></dd></div>
       <div><dt>Open</dt><dd data-info="hours" data-empty="Opening hours to be added"></dd></div>
     </dl></div>
-  <form class="form">
+  <form class="form enquiry">
     <fieldset class="full"><legend>Your building</legend><div class="pick"><label><input type="radio" name="building" value="Home" checked><span><img src="assets/renders/site-home.webp" alt="" width="84" height="84" loading="lazy">Home</span></label><label><input type="radio" name="building" value="Office"><span><img src="assets/renders/site-office.webp" alt="" width="84" height="84" loading="lazy">Office</span></label><label><input type="radio" name="building" value="Factory"><span><img src="assets/renders/site-factory.webp" alt="" width="84" height="84" loading="lazy">Factory</span></label><label><input type="radio" name="building" value="Solar plant"><span><img src="assets/renders/site-solar.webp" alt="" width="84" height="84" loading="lazy">Solar plant</span></label><label><input type="radio" name="building" value="Telecom tower"><span><img src="assets/renders/site-tower.webp" alt="" width="84" height="84" loading="lazy">Telecom tower</span></label><label><input type="radio" name="building" value="Hospital"><span><img src="assets/renders/site-hospital.webp" alt="" width="84" height="84" loading="lazy">Hospital</span></label><label class="other"><input type="radio" name="building" value="Something else"><span>Something else</span></label></div></fieldset>
     <label class="field">Your name<input name="name" type="text" autocomplete="name" required></label>
     <label class="field">Phone number<input name="phone" type="tel" autocomplete="tel" required></label>
     <label class="field">Email (optional)<input name="email" type="email" autocomplete="email"></label>
-    <label class="field">What you need<select name="subject"><option value="Site consultation">Site consultation</option><option value="ESE Lightning Arresters">ESE lightning arresters</option><option value="Chemical Earthing Electrodes">Chemical earthing electrodes</option><option value="Surge Protection Devices">Surge protection devices</option><option value="Lightning Protection Systems">Lightning protection systems</option><option value="Earthing Solutions">Earthing solutions</option><option value="Surge Protection">Surge protection</option></select></label>
+    <label class="field">What you need<select name="subject"><option value="Site consultation">Site consultation</option><option value="Product price">Product price</option><option value="ESE Lightning Arresters">ESE lightning arresters</option><option value="Chemical Earthing Electrodes">Chemical earthing electrodes</option><option value="Surge Protection Devices">Surge protection devices</option><option value="Lightning Protection Systems">Lightning protection systems</option><option value="Earthing Solutions">Earthing solutions</option><option value="Surge Protection">Surge protection</option></select></label>
     <label class="field full">About your site<textarea name="message" rows="4" required></textarea></label>
     <button class="btn full" type="submit">Write my enquiry</button>
     <p class="form-note full" role="status"></p>
@@ -228,11 +252,11 @@
       </ul></div>
     </div>
   </div>
-  <img class="foot-town" src="assets/renders/foot.webp" alt="" width="2000" height="1000" loading="lazy">
+  <video class="foot-town" data-loop muted loop playsinline preload="none" poster="assets/renders/foot.jpg" src="assets/renders/foot.mp4" width="1440" height="720" aria-hidden="true" tabindex="-1"></video>
   <div class="copyright"><p class="wrap">© 2026 Vayun Earthing Solution. All rights reserved.</p></div>
 </footer>
-<script src="js/config.js?v=4"></script>
-<script src="js/scene3d.js?v=4"></script>
-<script src="js/site.js?v=4"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/scene3d.js?v=7"></script>
+<script src="js/site.js?v=7"></script>
 </body>
 </html>

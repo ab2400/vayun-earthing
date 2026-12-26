@@ -7,10 +7,13 @@ window.VAYUN = {
   address: "",    // full office address
   hours: "Monday to Friday 9:00 to 18:00, Saturday 10:00 to 16:00",
 
-  // Real customer feedback only. Copy the example line, remove the // in front and fill it in.
-  // While this list is empty, the site shows three "to be added" tags.
+  // Web address of the Google Sheet script that saves and returns customer reviews.
+  // While it is empty, a review opens in WhatsApp or email instead.
+  reviewsUrl: "",
+
+  // Reviews you add by hand. Real customer feedback only. Copy the example line, remove the // in front and fill it in.
   testimonials: [
-    // { text: "What the customer said", name: "Customer name", role: "Business, city", building: "home" },
+    // { text: "What the customer said", name: "Customer name", role: "Business, city", building: "home", rating: 5 },
     // building picks the picture: home, office, factory, solar, tower or hospital
   ]
 };
