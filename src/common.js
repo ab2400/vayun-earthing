@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-// Animations stay off when the phone or computer asks for that, unless the visitor turns them on here
-export const reduced = { matches: matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-on') };
+// The classes are set at the top of each page.
+// motion-off: the visitor pressed the pause button. motion-gentle: the device asks for less motion, so no flashes or camera moves
+export const reduced = { matches: document.documentElement.classList.contains('motion-off') };
+export const gentle = document.documentElement.classList.contains('motion-gentle');
 // Phone layout: heading above the town, text below it. Keep in step with the same query in site.css
 export const stacked = matchMedia('(max-aspect-ratio: 1/1)');
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

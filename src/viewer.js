@@ -90,7 +90,7 @@ export function initViewer(root) {
       pts.sort((a, b) => a.y - b.y).forEach((q, i) => {
         const off = q.x - w / 2, side = Math.abs(off) > w * 0.09 ? (off < 0 ? 'l' : 'r') : i % 2 ? 'l' : 'r';
         let y = q.y;
-        const prev = used[side].at(-1);
+        const prev = used[side][used[side].length - 1];
         if (prev !== undefined && y - prev < 34) y = prev + 34;
         used[side].push(y);
         const lw = q.p.el.offsetWidth;
@@ -123,8 +123,8 @@ export function initViewer(root) {
   });
 
   new ResizeObserver(fit).observe(root);
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
+  new IntersectionObserver((es) => {
+    visible = es[es.length - 1].isIntersecting;
     if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }).observe(root);
 

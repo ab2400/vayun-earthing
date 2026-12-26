@@ -2,7 +2,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var info = window.VAYUN || {}, three = window.Vayun3D, root = document.documentElement;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches && !root.classList.contains('motion-on');
+  var calm = root.classList.contains('motion-off');
 
   // Header and mobile menu
   var top = $('.top'), menu = $('.menu');
@@ -58,15 +58,23 @@
     $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { var id = b.closest('.info').dataset.place; pickPlace(''); $('.places [data-place=' + id + ']').focus({ preventScroll: true }); }); });
     $$('[data-strike]').forEach(function (b) { if (!town || calm) b.hidden = true; else b.addEventListener('click', function () { used = true; setStorm(true); town.strike(); }); });
     $$('[data-quote]').forEach(function (a) { a.addEventListener('click', function () { var r = $('.form [name=building][value="' + a.dataset.quote + '"]'); if (r) r.checked = true; }); });
-    if (town) town.onPick(pickPlace); else $('canvas', hero).hidden = true;
+    // No 3D on this phone: play the storm film in its place
+    var showFilm = function () {
+      if ($('.hero-film', hero)) return;
+      var v = document.createElement('video');
+      v.className = 'hero-film'; v.muted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.poster = 'assets/renders/film.jpg'; v.src = 'assets/renders/film.mp4';
+      $('canvas', hero).hidden = true; weather.hidden = true; hero.classList.add('has-film'); hero.prepend(v); town = null; setStorm(true);
+      $$('[data-strike]', hero).forEach(function (b) { b.hidden = true; });
+      loops.push(v); watch.observe(v);
+    };
+    if (town) { town.onPick(pickPlace); town.onLost(showFilm); }
     if (!calm) setTimeout(function () { if (!used) setStorm(true); }, 2200);
-    else {
-      // The device has animations turned off: respect it, and offer a button to play them here
-      var play = document.createElement('button');
-      play.type = 'button'; play.className = 'btn line'; play.textContent = 'Turn on animations';
-      play.addEventListener('click', function () { try { localStorage.setItem('vayun-motion', 'on'); } catch (e) {} location.reload(); });
-      $('.intro > .btns').append(play);
-    }
+    // Pause and play button for visitors who do not want movement
+    var motion = $('.motion');
+    motion.setAttribute('aria-label', calm ? 'Play animations' : 'Pause animations'); motion.title = motion.getAttribute('aria-label');
+    motion.classList.toggle('is-paused', calm);
+    motion.addEventListener('click', function () { try { localStorage.setItem('vayun-motion', calm ? 'play' : 'off'); } catch (e) {} location.reload(); });
   }
 
   // Looping videos play only while they are on screen
@@ -76,6 +84,7 @@
   var loops = $$('video[data-loop]');
   var watch = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.onScreen = e.isIntersecting; sync(e.target); }); });
   loops.forEach(function (v) { watch.observe(v); });
+  if (hero && !town) showFilm();
   var due = 0;
   if ($('.jobs')) addEventListener('scroll', function () { if (!due) due = setTimeout(function () { due = 0; loops.forEach(function (v) { if (v.paused === (v.onScreen && !covered(v))) sync(v); }); }, 150); }, { passive: true });
   // Some phones only allow videos after the first touch
@@ -101,7 +110,7 @@
       api = three.initViewer(el);
       if (!api) { slide.parentNode.hidden = true; $('.hint', box).hidden = true; }
     }
-    if (three) { var near = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '600px' }); near.observe(el); }
+    if (three) { var near = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '600px' }); near.observe(el); }
     else { slide.parentNode.hidden = true; $('.hint', box).hidden = true; }
     slide.addEventListener('input', function () { start(); if (api) api.setOpen(slide.value / 100); });
     if (!shop) return;

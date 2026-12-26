@@ -201,7 +201,7 @@ export function createTown(canvas, opts = {}) {
   const copper = new THREE.MeshStandardMaterial({ color: '#e8803f', metalness: 0.75, roughness: 0.35, emissive: '#c2501b', emissiveIntensity: 0.35 });
   const sites = SITES.map((s) => {
     const { g, info } = siteMeshes(s.id, night); g.position.set(s.x, 0.02, s.z); scene.add(g);
-    const end = info.way.at(-1), path = linePath([...info.way, V(end.x, -0.4, end.z)]);
+    const end = info.way[info.way.length - 1], path = linePath([...info.way, V(end.x, -0.4, end.z)]);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 240, 0.04, 7), copper));
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.9, 14), copper); rod.position.set(end.x, -1.95, end.z); g.add(rod);
     const u = { uH: { value: 0 }, uA: { value: 0 } }, gl2 = new THREE.Group();
@@ -245,7 +245,7 @@ export function createTown(canvas, opts = {}) {
     const to = f < 0 ? { x: 0, y: 1.1, z: 0, size: wide() } : { x: sites[f].x, y: sites[f].info.mid, z: sites[f].z, size: sites[f].info.view * Math.max(1.12, 0.98 / ((view.w / view.h) * view.frac)) };
     for (const k of ['x', 'y', 'z', 'size']) cam[k] = lerp(cam[k], to[k], e);
     cam.yaw = lerp(cam.yaw, state.yaw || 0, state.snap ? 1 : 1 - Math.exp(-dt * 8));
-    const a = Math.PI / 4 + cam.yaw + (state.calm ? 0 : Math.sin(t * 0.22) * 0.05), el = 0.56, dist = cam.size * 2.84;
+    const a = Math.PI / 4 + cam.yaw + (state.calm || state.gentle ? 0 : Math.sin(t * 0.22) * 0.05), el = 0.56, dist = cam.size * 2.84;
     camera.position.set(cam.x + Math.sin(a) * Math.cos(el) * dist, cam.y + Math.sin(el) * dist, cam.z + Math.cos(a) * Math.cos(el) * dist); camera.lookAt(cam.x, cam.y, cam.z);
     if (view.sx || view.sy) camera.setViewOffset(view.w, view.h, view.sx * view.w, view.sy * view.h, view.w, view.h); else camera.clearViewOffset();
     camera.updateMatrixWorld();
@@ -260,7 +260,7 @@ export function createTown(canvas, opts = {}) {
       const h = clamp((u - 0.05) / 0.95); s.u.uH.value = h; s.u.uA.value = 1 - smooth((u - 1) / 0.4);
       s.ru.uP.value = clamp((u - 0.9) / 1.9) * 1.1; s.ru.uA.value = smooth((u - 0.9) / 0.15) * (1 - smooth((u - 2.2) / 1.1));
     }
-    light(k, power); night.emissiveIntensity = k * 1.5; night.color.set('#3b7488').lerp(new THREE.Color('#5b4a26'), k);
+    light(k, state.gentle ? 0 : power); night.emissiveIntensity = k * 1.5; night.color.set('#3b7488').lerp(new THREE.Color('#5b4a26'), k);
     soilMats.forEach((m) => { m.opacity = lerp(1, 0.5, k); });
     cloudMat.color.copy(day).lerp(dusk, k); clouds.forEach((c, i) => { c.m.position.set(c.x + Math.sin(t * 0.12 + i) * 1.1 + (1 - k) * (i % 2 ? 3 : -3), c.y + (1 - k) * 1.2, c.z); c.m.scale.setScalar(lerp(0.8, 1.22, k)); });
     rain.visible = k > 0.02 && !state.calm; rainMat.opacity = k * 0.34;
