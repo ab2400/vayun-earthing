@@ -10,6 +10,7 @@ window.VAYUN = {
   // Real customer feedback only. Copy the example line, remove the // in front and fill it in.
   // While this list is empty, the site shows three "to be added" tags.
   testimonials: [
-    // { text: "What the customer said", name: "Customer name", role: "Business, city" },
+    // { text: "What the customer said", name: "Customer name", role: "Business, city", building: "home" },
+    // building picks the picture: home, office, factory, solar, tower or hospital
   ]
 };

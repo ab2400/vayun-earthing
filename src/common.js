@@ -3,8 +3,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 // Animations stay off when the phone or computer asks for that, unless the visitor turns them on here
 export const reduced = { matches: matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('motion-on') };
-// Phone layout: the scene is pinned above the text. Keep in step with the same query in site.css
-export const stacked = matchMedia('(max-width: 760px), (max-aspect-ratio: 9/10)');
+// Phone layout: heading above the town, text below it. Keep in step with the same query in site.css
+export const stacked = matchMedia('(max-aspect-ratio: 1/1)');
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const lerp = (a, b, t) => a + (b - a) * t;

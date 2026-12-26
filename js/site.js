@@ -1,11 +1,12 @@
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var info = window.VAYUN || {}, three = window.Vayun3D;
+  var info = window.VAYUN || {}, three = window.Vayun3D, root = document.documentElement;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches && !root.classList.contains('motion-on');
 
   // Header and mobile menu
   var top = $('.top'), menu = $('.menu');
-  function onScroll() { top.classList.toggle('solid', scrollY > 40); }
+  function onScroll() { top.classList.toggle('solid', scrollY > 40 || !!$('.is-focus')); }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   function setMenu(open) { top.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.textContent = open ? 'Close' : 'Menu'; }
   menu.addEventListener('click', function () { setMenu(!top.classList.contains('open')); });
@@ -15,7 +16,7 @@
   // Business details from js/config.js
   $$('[data-info]').forEach(function (el) {
     var key = el.dataset.info, v = info[key];
-    if (!v) { el.innerHTML = '<span class="todo"></span>'; el.firstChild.textContent = el.dataset.empty || 'To be added'; return; }
+    if (!v) { var s = document.createElement('span'); s.className = 'todo'; s.textContent = el.dataset.empty || 'To be added'; el.replaceChildren(s); return; }
     if (key === 'phone' || key === 'email') {
       var a = document.createElement('a');
       a.href = key === 'phone' ? 'tel:' + v.replace(/[^+0-9]/g, '') : 'mailto:' + v;
@@ -23,43 +24,62 @@
     } else el.textContent = v;
   });
 
-  // Customer feedback from js/config.js, shown as tags on the earth wire
-  var tags = $('[data-reviews]');
-  if (tags) {
-    var list = info.testimonials || [], blank = !list.length;
+  // Customer feedback from js/config.js
+  var voices = $('[data-reviews]');
+  if (voices) {
+    var list = info.testimonials || [], blank = !list.length, pics = ['home', 'factory', 'hospital', 'office', 'solar', 'tower'];
     if (blank) list = [0, 1, 2].map(function () { return { text: 'Customer feedback to be added', name: 'Customer name', role: 'Business, city' }; });
-    list.forEach(function (r) {
-      var li = document.createElement('li'), q = document.createElement('blockquote'), who = document.createElement('p'), b = document.createElement('b'), s = document.createElement('span');
-      li.className = blank ? 'tag is-blank' : 'tag';
+    list.forEach(function (r, i) {
+      var li = document.createElement('li'), q = document.createElement('blockquote'), who = document.createElement('div'), img = new Image(), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+      if (blank) li.className = 'is-blank';
+      who.className = 'who'; img.src = 'assets/renders/site-' + (pics.indexOf(r.building) >= 0 ? r.building : pics[i % 6]) + '.webp'; img.alt = ''; img.width = img.height = 120; img.loading = 'lazy';
       q.textContent = r.text; b.textContent = r.name || ''; s.textContent = r.role || '';
-      who.append(b, s); li.append(q, who); tags.append(li);
+      d.append(b, s); who.append(img, d); li.append(q, who); voices.append(li);
     });
   }
 
-  // Looping background videos play only while they are on screen
-  var wantsCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var calm = wantsCalm && !document.documentElement.classList.contains('motion-on');
-  // The device has animations turned off: respect it, and offer a button to play them here
-  if (calm && $('.hero .btns')) {
-    var play = document.createElement('button');
-    play.type = 'button'; play.className = 'btn ghost'; play.textContent = 'Turn on animations';
-    play.addEventListener('click', function () { try { localStorage.setItem('vayun-motion', 'on'); } catch (e) {} location.reload(); });
-    $('.hero .btns').append(play);
+  // The town
+  var hero = $('.hero');
+  if (hero) {
+    var town = three ? three.initTown(hero) : null, weather = $('.weather'), info3 = $$('.info', hero), places = $$('.places button'), used = false;
+    var setStorm = function (v) {
+      hero.classList.toggle('is-storm', v); top.classList.toggle('storm', v); weather.classList.toggle('is-storm', v);
+      $$('button', weather).forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.weather === 'storm') === v); });
+      if (town) town.setStorm(v); else hero.style.backgroundColor = v ? '#17404f' : '';
+    };
+    var pickPlace = function (id) {
+      hero.classList.toggle('is-focus', !!id); onScroll();
+      info3.forEach(function (p) { p.hidden = p.dataset.place !== id; });
+      places.forEach(function (b) { var on = b.dataset.place === id; b.setAttribute('aria-pressed', on); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); });
+      if (town) town.focus(id);
+    };
+    $$('button', weather).forEach(function (b) { b.addEventListener('click', function () { used = true; setStorm(b.dataset.weather === 'storm'); }); });
+    places.forEach(function (b) { b.addEventListener('click', function () { pickPlace(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.place); }); });
+    $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { var id = b.closest('.info').dataset.place; pickPlace(''); $('.places [data-place=' + id + ']').focus({ preventScroll: true }); }); });
+    $$('[data-strike]').forEach(function (b) { if (!town || calm) b.hidden = true; else b.addEventListener('click', function () { used = true; setStorm(true); town.strike(); }); });
+    $$('[data-quote]').forEach(function (a) { a.addEventListener('click', function () { var r = $('.form [name=building][value="' + a.dataset.quote + '"]'); if (r) r.checked = true; }); });
+    if (town) town.onPick(pickPlace); else $('canvas', hero).hidden = true;
+    if (!calm) setTimeout(function () { if (!used) setStorm(true); }, 2200);
+    else {
+      // The device has animations turned off: respect it, and offer a button to play them here
+      var play = document.createElement('button');
+      play.type = 'button'; play.className = 'btn line'; play.textContent = 'Turn on animations';
+      play.addEventListener('click', function () { try { localStorage.setItem('vayun-motion', 'on'); } catch (e) {} location.reload(); });
+      $('.intro > .btns').append(play);
+    }
   }
-  function playable(v) { var s = v.closest('.svc'); return !s || s.classList.contains('is-on') || innerWidth <= 960; }
-  function sync(v) { if (!calm && v.onScreen && playable(v)) v.play().catch(function () {}); else v.pause(); }
+
+  // Looping videos play only while they are on screen
+  // Service panels slide over each other. Only the one filling the screen plays, which keeps scrolling smooth
+  function covered(v) { var j = v.closest('.job'), n = j && j.nextElementSibling, line = innerHeight * 0.7; return !!j && (j.getBoundingClientRect().top > line || (!!n && n.getBoundingClientRect().top < line)); }
+  function sync(v) { if (!calm && v.onScreen && !covered(v)) v.play().catch(function () {}); else v.pause(); }
   var loops = $$('video[data-loop]');
   var watch = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.onScreen = e.isIntersecting; sync(e.target); }); });
   loops.forEach(function (v) { watch.observe(v); });
+  var due = 0;
+  if ($('.jobs')) addEventListener('scroll', function () { if (!due) due = setTimeout(function () { due = 0; loops.forEach(function (v) { if (v.paused === (v.onScreen && !covered(v))) sync(v); }); }, 150); }, { passive: true });
   // Some phones only allow videos after the first touch
   addEventListener('touchend', function () { loops.forEach(function (v) { if (v.paused) sync(v); }); }, { passive: true });
-
-  // Services: the panel you point at, tap or tab into opens
-  var svcs = $$('.svc');
-  svcs.forEach(function (s) {
-    function on() { if (s.classList.contains('is-on')) return; svcs.forEach(function (o) { o.classList.toggle('is-on', o === s); }); loops.forEach(sync); }
-    s.addEventListener('pointerenter', on); s.addEventListener('click', on); s.addEventListener('focusin', on);
-  });
 
   // Count up once when the figure comes into view
   if (!calm) $$('[data-count]').forEach(function (el) {
@@ -72,78 +92,61 @@
     io.observe(el);
   });
 
-  // The strike scene
-  var journeyEl = $('.journey'), journey = journeyEl && three ? three.initJourney(journeyEl) : null;
-  var strikeBtn = $('[data-strike]');
-  if (strikeBtn) {
-    if (journey) strikeBtn.addEventListener('click', journey.strike); else strikeBtn.hidden = true;
-  }
+  // Product viewers with the take-apart slider
+  $$('.bench').forEach(function (box) {
+    var el = $('.viewer', box), slide = $('[data-apart]', box), shop = box.closest('.shop'), api = null;
+    // The 3D model starts when it is nearly on screen, so the page opens faster
+    function start() {
+      if (api || !three) return;
+      api = three.initViewer(el);
+      if (!api) { slide.parentNode.hidden = true; $('.hint', box).hidden = true; }
+    }
+    if (three) { var near = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { near.disconnect(); start(); } }, { rootMargin: '600px' }); near.observe(el); }
+    else { slide.parentNode.hidden = true; $('.hint', box).hidden = true; }
+    slide.addEventListener('input', function () { start(); if (api) api.setOpen(slide.value / 100); });
+    if (!shop) return;
+    var tabs = $$('[role=tab]', shop);
+    function pick(tab, focus) {
+      shop.dataset.tone = el.dataset.model = tab.dataset.model;
+      tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
+      slide.value = 0;
+      if (api) { api.show(tab.dataset.model); api.setOpen(0); } else $('img', el).src = 'assets/renders/' + tab.dataset.model + '.webp';
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); } });
+    });
+    pick(tabs[0]);
+  });
 
   // Earth resistance estimate. Single vertical electrode: R = p / (2 pi L) x (ln(8L / d) - 1).
   // Electrodes in a line: Rn = R x (1 + k a) / n, with a = p / (2 pi R s).
   var calc = $('.calc');
   if (calc) {
-    var K = [0, 0, 1, 1.66, 2.15], D = 0.05;
+    var K = [0, 0, 1, 1.66, 2.15], D = 0.05, art = $('.soil-art svg'), pits = $$('.pit', art), layers = $$('.layer', art);
+    var tones = { 30: ['#6b4634', '#7d5440', '#5c3c2e', '#4c3227'], 100: ['#7d4a2f', '#a2643c', '#8a5637', '#5f4639'], 300: ['#b98a55', '#c99c63', '#ab7c4b', '#8c6440'], 1000: ['#c9a878', '#b39470', '#9b8168', '#7d6a5a'] };
     var update = function () {
-      var p = +calc.elements.soil.value, L = +calc.elements.rod.value, n = +calc.elements.pits.value;
-      var R = p / (2 * Math.PI * L) * (Math.log(8 * L / D) - 1), s = 2 * L, a = p / (2 * Math.PI * R * s);
-      var Rn = R * (1 + K[n] * a) / n;
-      $('[name=lengthOut]', calc).value = L.toFixed(1) + ' m';
-      $('[name=pitsOut]', calc).value = n;
-      $('[name=ohms]', calc).value = Rn < 10 ? Rn.toFixed(1) : Math.round(Rn);
-      if (journey) journey.setEarth(L, n);
+      var soil = calc.elements.soil.value, p = +soil, L = +calc.elements.rod.value, n = +calc.elements.pits.value;
+      var narrow = innerWidth <= 700, x0 = narrow ? 110 : 150, gap = narrow ? 180 : 235, w = narrow ? 80 : 108;
+      var R = p / (2 * Math.PI * L) * (Math.log(8 * L / D) - 1), s = 2 * L, a = p / (2 * Math.PI * R * s), Rn = R * (1 + K[n] * a) / n;
+      $('[name=lengthOut]', calc).value = L.toFixed(1) + ' m'; $('[name=pitsOut]', calc).value = n;
+      $('.ohms').textContent = Rn < 10 ? Rn.toFixed(1) : Math.round(Rn);
+      layers.forEach(function (l, i) { l.style.fill = tones[soil][i]; }); calc.closest('.soil').style.setProperty('--ground', tones[soil][3]);
+      pits.forEach(function (g, i) { g.style.display = i < n ? '' : 'none'; g.setAttribute('transform', 'translate(' + (x0 + i * gap) + ' 100)'); $('.rod', g).setAttribute('height', L * 62); $('.tip', g).setAttribute('transform', 'translate(0 ' + L * 62 + ')'); $$('.ring', g).forEach(function (r) { var h = L * 62 + w * 0.9; r.setAttribute('d', 'M' + -w + ' 0V' + (h - w) + 'A' + w + ' ' + w + ' 0 0 0 ' + w + ' ' + (h - w) + 'V0'); }); });
+      $('.wire', art).setAttribute('d', 'M' + x0 + ' 96H' + (x0 + (n - 1) * gap));
     };
     calc.addEventListener('input', update); calc.addEventListener('submit', function (e) { e.preventDefault(); }); update();
   }
 
-  // Product viewers
-  function wireViewer(box) {
-    var el = $('.viewer', box), api = three && three.initViewer(el), open = $('[data-open]', box);
-    if (!api) { $('.viewer-bar', box).hidden = true; return null; }
-    function set(v) { api.setOpen(v); open.textContent = v ? 'Put it together' : 'Take it apart'; }
-    open.addEventListener('click', function () { set(!api.isOpen); });
-    return { show: function (id) { el.dataset.model = id; box.dataset.tone = id; api.show(id); set(false); } };
-  }
-  $$('.viewer-box').forEach(function (box) {
-    if (box.closest('dialog')) return;
-    var v = wireViewer(box), shop = box.closest('.shop-area');
-    if (!shop) return;
-    var tabs = $$('[role=tab]', shop);
-    function pick(tab, focus) {
-      shop.dataset.tone = tab.dataset.model;
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-      });
-      if (v) v.show(tab.dataset.model); else $('img', box).src = 'assets/renders/' + tab.dataset.model + '.webp';
-      if (focus) tab.focus();
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { pick(t); });
-      t.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
-      });
-    });
-    pick(tabs[0]);
-  });
-
-  // Dialogs: the film and the large product view
-  var dialogViewer = null;
+  // The film
   $$('[data-dialog]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var d = document.getElementById(b.dataset.dialog), video = $('video', d);
-      if (b.dataset.model) $('h2', d).textContent = b.dataset.title;
-      d.showModal(); document.documentElement.style.overflow = 'hidden';
-      if (b.dataset.model) { if (!dialogViewer) dialogViewer = wireViewer($('.viewer-box', d)); if (dialogViewer) dialogViewer.show(b.dataset.model); else $('.viewer img', d).src = 'assets/renders/' + b.dataset.model + '.webp'; }
-      if (video) { video.currentTime = 0; video.play().catch(function () {}); }
-    });
+    b.addEventListener('click', function () { var d = document.getElementById(b.dataset.dialog), v = $('video', d); d.showModal(); root.style.overflow = 'hidden'; v.currentTime = 0; v.play().catch(function () {}); });
   });
   $$('dialog').forEach(function (d) {
     $('[data-close]', d).addEventListener('click', function () { d.close(); });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
-    d.addEventListener('close', function () { document.documentElement.style.overflow = ''; var v = $('video', d); if (v) v.pause(); });
+    d.addEventListener('close', function () { root.style.overflow = ''; $('video', d).pause(); });
   });
 
   // Enquiry form: opens WhatsApp or the visitor's email app with the message written out

@@ -132,8 +132,8 @@ export function initViewer(root) {
   root.classList.add('is-live');
   return {
     show,
-    setOpen(v) { openTo = v ? 1 : 0; touched = touched || v; },
-    get isOpen() { return openTo === 1; },
+    // 0 is assembled, 1 is fully apart
+    setOpen(v) { openTo = +v; touched = touched || v > 0; },
     still(id, o, rot) { show(id); intro = 1; open = openTo = o; if (rot !== undefined) ry = rot; touched = true; draw(); return canvas.toDataURL('image/png'); },
   };
 }
